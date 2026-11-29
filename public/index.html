@@ -54,6 +54,7 @@
           <button class="tab-btn" data-tab="whatsapp" role="tab" aria-selected="false">💬 4. WhatsApp Copy</button>
           <button class="tab-btn" data-tab="calendar" role="tab" aria-selected="false">📅 5. 30-Day Calendar</button>
           <button class="tab-btn" data-tab="scheduler" role="tab" aria-selected="false">📱 6. Social Scheduler</button>
+          <button class="tab-btn" data-tab="3d" role="tab" aria-selected="false">🧊 7. 3D Shop View</button>
         </div>
       </section>
 
@@ -558,6 +559,83 @@
           </div>
         </div>
       </section>
+
+      <!-- TAB 7: 3D SHOP & BUSINESS SHOWCASE -->
+      <section id="tab-3d" class="studio-panel">
+        <div class="grid-two">
+          <div class="card form-card">
+            <div class="card-head">
+              <h2>🧊 3D Dukaan &amp; Business Showcase</h2>
+              <span class="mini-hint">Interactive 3D + Video</span>
+            </div>
+
+            <form id="showcase3dForm">
+              <div class="field-row">
+                <label>
+                  <span>Shop / Business Name</span>
+                  <input type="text" id="s3dBrand" value="GlowUp Unisex Salon" />
+                </label>
+                <label>
+                  <span>Highlight Badge</span>
+                  <input type="text" id="s3dOffer" value="GRAND FESTIVE OFFER" />
+                </label>
+              </div>
+
+              <div class="field-row">
+                <label>
+                  <span>Shop Address / Landmark</span>
+                  <input type="text" id="s3dAddress" value="FC Road, Pune" />
+                </label>
+                <label>
+                  <span>WhatsApp Contact</span>
+                  <input type="text" id="s3dPhone" value="+91 98765 43210" />
+                </label>
+              </div>
+
+              <label>
+                <span>Upload Dukaan / Product Photos (1–4 photos for 3D view)</span>
+                <input type="file" id="s3dPhotos" accept="image/*" multiple class="file-input" />
+              </label>
+
+              <div class="field-row">
+                <label>
+                  <span>3D Display Mode</span>
+                  <select id="s3dMode">
+                    <option value="tilt">🏬 3D Floating Storefront</option>
+                    <option value="carousel">🎠 360° 3D Photo Carousel</option>
+                    <option value="cube">🧊 3D Rotating Shop Cube</option>
+                  </select>
+                </label>
+                <label>
+                  <span>3D Tilt Angle / Speed</span>
+                  <input type="range" id="s3dDepth" min="8" max="28" value="18" />
+                </label>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="s3dAutoSpin" checked />
+                <span>Auto 3D Motion (Ya mouse/touch se khud rotate karein)</span>
+              </label>
+
+              <div class="btn-row">
+                <button type="button" id="s3dToVideoBtn" class="primary-btn">🎥 Make 3D Reel Video</button>
+                <button type="button" id="s3dSnapshotBtn" class="ghost-btn">📸 Download 3D PNG</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card output-card">
+            <div class="card-head">
+              <h2>Interactive 3D Showroom</h2>
+              <span class="mini-hint">Move Mouse / Touch to Tilt</span>
+            </div>
+            <div id="stage3d" class="stage-3d">
+              <div id="scene3dContainer" class="scene-3d-container"></div>
+              <div class="stage-3d-floor" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -870,6 +948,7 @@
     <button type="button" class="mnav-btn" data-tab="whatsapp">💬<span>WhatsApp</span></button>
     <button type="button" class="mnav-btn" data-tab="calendar">📅<span>30-Day</span></button>
     <button type="button" class="mnav-btn" data-tab="scheduler">📱<span>Schedule</span></button>
+    <button type="button" class="mnav-btn" data-tab="3d">🧊<span>3D View</span></button>
   </nav>
 
   <script src="/app.js"></script>

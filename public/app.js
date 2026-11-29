@@ -26,6 +26,9 @@ const state = {
   calendarFilter: 'all',
   scheduledPosts: [],
   schedFilter: 'all',
+  shop3dDataUrls: [],
+  shop3dImgs: [],
+  s3dAnimId: null,
   tpScrollId: null,
   tpCameraStream: null,
 };
@@ -1151,6 +1154,13 @@ function applyActiveBrandToStudio() {
   // Tab 4: WhatsApp Copy
   document.getElementById('wBrand').value = kit.brandName || '';
 
+  // Tab 7: 3D Shop View
+  document.getElementById('s3dBrand').value = kit.brandName || '';
+  if (kit.defaultOffer) document.getElementById('s3dOffer').value = kit.defaultOffer;
+  if (kit.address) document.getElementById('s3dAddress').value = kit.address;
+  if (kit.phone) document.getElementById('s3dPhone').value = kit.phone;
+  render3dShowcase();
+
   // Brand Logo onto Poster Canvas
   if (kit.logoDataUrl) {
     const img = new Image();
@@ -2132,6 +2142,295 @@ document.getElementById('schedulePosterBtn').addEventListener('click', () => {
   showToast('Poster details loaded into Scheduler!');
 });
 
+// ==================== 3D SHOP & BUSINESS SHOWCASE ====================
+function createDefaultShopPhotoUrl(brand, subtitle, idx) {
+  const palettes = [
+    ['#4c1d95', '#1e1b4b', '#fbbf24'],
+    ['#7c2d12', '#1c0a04', '#fb923c'],
+    ['#064e3b', '#022c22', '#34d399'],
+    ['#831843', '#1f0714', '#f472b6'],
+  ];
+  const [c1, c2, acc] = palettes[idx % palettes.length];
+  const c = document.createElement('canvas');
+  c.width = 720;
+  c.height = 720;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 720, 720);
+  g.addColorStop(0, c1);
+  g.addColorStop(1, c2);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 720, 720);
+
+  // Subtle architectural grid lines for 3D showroom depth
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 2;
+  for (let i = 60; i < 720; i += 60) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, 720);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(720, i);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = acc;
+  ctx.lineWidth = 6;
+  drawRoundedRect(ctx, 48, 48, 624, 624, 34);
+  ctx.stroke();
+
+  ctx.fillStyle = acc;
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText(`3D SHOWROOM VIEW #${idx + 1}`, 360, 260);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 52px -apple-system, BlinkMacSystemFont, sans-serif';
+  wrapCanvasText(ctx, brand, 360, 345, 540, 64);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.font = '600 28px -apple-system, BlinkMacSystemFont, sans-serif';
+  wrapCanvasText(ctx, subtitle, 360, 470, 520, 38);
+
+  return c.toDataURL('image/png');
+}
+
+function getActive3dPhotos() {
+  const brand = document.getElementById('s3dBrand')?.value.trim() || 'VyaparStudio Shop';
+  const addr = document.getElementById('s3dAddress')?.value.trim() || 'Upload your shop photos';
+  if (state.shop3dDataUrls.length > 0) {
+    return state.shop3dDataUrls;
+  }
+  return [
+    createDefaultShopPhotoUrl(brand, addr, 0),
+    createDefaultShopPhotoUrl(brand, 'Best Quality & Offers', 1),
+    createDefaultShopPhotoUrl(brand, 'Visit Today!', 2),
+    createDefaultShopPhotoUrl(brand, addr, 3),
+  ];
+}
+
+function render3dShowcase() {
+  const container = document.getElementById('scene3dContainer');
+  if (!container) return;
+
+  const brand = document.getElementById('s3dBrand').value.trim() || 'Aapki Dukaan';
+  const offer = document.getElementById('s3dOffer').value.trim() || 'SPECIAL OFFER';
+  const address = document.getElementById('s3dAddress').value.trim() || 'India';
+  const phone = document.getElementById('s3dPhone').value.trim() || '+91 98765 43210';
+  const mode = document.getElementById('s3dMode').value;
+  const autoSpin = document.getElementById('s3dAutoSpin').checked;
+  const photos = getActive3dPhotos();
+
+  if (mode === 'carousel') {
+    const count = Math.max(4, photos.length);
+    const radius = 210;
+    const faces = Array.from({ length: count }, (_, idx) => {
+      const src = photos[idx % photos.length];
+      const deg = (360 / count) * idx;
+      return `
+        <div class="carousel-3d-face" style="transform: rotateY(${deg}deg) translateZ(${radius}px);">
+          <img src="${src}" alt="Shop photo ${idx + 1}" />
+          <div class="carousel-3d-label">${escapeHtml(brand)} • ${escapeHtml(offer)}</div>
+        </div>`;
+    }).join('');
+    container.style.transform = 'rotateX(-6deg)';
+    container.innerHTML = `<div class="carousel-3d ${autoSpin ? 'auto-spin' : ''}">${faces}</div>`;
+    return;
+  }
+
+  if (mode === 'cube') {
+    const half = 130;
+    const angles = [0, 90, 180, 270];
+    const faces = angles
+      .map((deg, idx) => {
+        const src = photos[idx % photos.length];
+        return `
+          <div class="cube-3d-face" style="transform: rotateY(${deg}deg) translateZ(${half}px);">
+            <img src="${src}" alt="Shop cube side ${idx + 1}" />
+            <div class="carousel-3d-label">${escapeHtml(brand)} • ${escapeHtml(address)}</div>
+          </div>`;
+      })
+      .join('');
+    container.style.transform = 'rotateX(-10deg)';
+    container.innerHTML = `<div class="cube-3d ${autoSpin ? 'auto-spin' : ''}">${faces}</div>`;
+    return;
+  }
+
+  // Default: 3D Floating Storefront Tilt
+  container.innerHTML = `
+    <div class="card-3d-storefront">
+      <img src="${photos[0]}" alt="Shop 3D Storefront" />
+      <div class="storefront-overlay">
+        <div class="signboard-3d">${escapeHtml(brand.toUpperCase())}</div>
+        <div class="badge-3d">${escapeHtml(offer.toUpperCase())}</div>
+        <div class="cta-3d">
+          <div class="cta-3d-addr">📍 ${escapeHtml(address)}</div>
+          <div class="cta-3d-phone">📲 WhatsApp: ${escapeHtml(phone)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Interactive mouse/touch tilt + gentle auto-float on 3D Storefront
+const stage3dEl = document.getElementById('stage3d');
+stage3dEl.addEventListener('pointermove', (e) => {
+  if (document.getElementById('s3dMode').value !== 'tilt') return;
+  const rect = stage3dEl.getBoundingClientRect();
+  const nx = (e.clientX - rect.left) / rect.width - 0.5;
+  const ny = (e.clientY - rect.top) / rect.height - 0.5;
+  const depth = Number(document.getElementById('s3dDepth').value) || 18;
+  const rotY = nx * depth * 2;
+  const rotX = -ny * depth * 1.4;
+  document.getElementById('scene3dContainer').style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+});
+
+stage3dEl.addEventListener('pointerleave', () => {
+  if (document.getElementById('s3dMode').value === 'tilt') {
+    document.getElementById('scene3dContainer').style.transform = 'rotateX(6deg) rotateY(-10deg)';
+  }
+});
+
+let s3dAngle = 0;
+setInterval(() => {
+  const panelActive = document.getElementById('tab-3d')?.classList.contains('active');
+  if (!panelActive) return;
+  if (document.getElementById('s3dMode').value !== 'tilt') return;
+  if (!document.getElementById('s3dAutoSpin').checked) return;
+  s3dAngle += 0.05;
+  const depth = Number(document.getElementById('s3dDepth').value) || 18;
+  const rx = Math.sin(s3dAngle) * (depth * 0.45);
+  const ry = Math.cos(s3dAngle * 0.8) * (depth * 0.85);
+  document.getElementById('scene3dContainer').style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+}, 50);
+
+document.getElementById('s3dPhotos').addEventListener('change', (e) => {
+  const files = Array.from(e.target.files || []).slice(0, 4);
+  state.shop3dDataUrls = [];
+  state.shop3dImgs = [];
+  if (files.length === 0) {
+    render3dShowcase();
+    return;
+  }
+  let done = 0;
+  files.forEach((file) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = String(reader.result);
+      state.shop3dDataUrls.push(url);
+      const img = new Image();
+      img.onload = () => {
+        state.shop3dImgs.push(img);
+        done += 1;
+        if (done === files.length) {
+          render3dShowcase();
+          showToast(`${done} shop photo(s) loaded in 3D View!`);
+        }
+      };
+      img.src = url;
+    };
+    reader.readAsDataURL(file);
+  });
+});
+
+document.querySelectorAll('#showcase3dForm input[type="text"], #showcase3dForm select, #showcase3dForm input[type="checkbox"], #showcase3dForm input[type="range"]').forEach((el) => {
+  el.addEventListener('input', render3dShowcase);
+  el.addEventListener('change', render3dShowcase);
+});
+
+document.getElementById('s3dToVideoBtn').addEventListener('click', () => {
+  const brand = document.getElementById('s3dBrand').value.trim() || 'Our Store';
+  const offer = document.getElementById('s3dOffer').value.trim() || 'SPECIAL OFFER';
+  const address = document.getElementById('s3dAddress').value.trim() || 'India';
+  const phone = document.getElementById('s3dPhone').value.trim() || '+91 98765 43210';
+
+  document.getElementById('vBrand').value = brand;
+  document.getElementById('vBadge').value = offer.toUpperCase().slice(0, 22);
+  document.getElementById('vHook').value = `${address} mein ${brand} ka naya 3D Showcase dekhein!`;
+  document.getElementById('vBody').value = `Hamari dukaan par aayein — best quality aur trusted service ab aapke shehar mein.`;
+  document.getElementById('vOfferLine').value = `${offer} — Aaj hi visit karein ya WhatsApp par book karein!`;
+  document.getElementById('vCta').value = `Visit ${address} ya WhatsApp karein ${phone}!`;
+  document.getElementById('vContact').value = `${phone} • ${address}`;
+
+  if (state.shop3dImgs.length > 0) {
+    state.videoImages = [...state.shop3dImgs];
+  }
+  switchTab('video');
+  startVideoPreview();
+  showToast('3D Shop Showcase loaded into Reel Video Maker!');
+});
+
+document.getElementById('s3dSnapshotBtn').addEventListener('click', () => {
+  const brand = document.getElementById('s3dBrand').value.trim() || 'VyaparStudio Shop';
+  const offer = document.getElementById('s3dOffer').value.trim() || 'SPECIAL OFFER';
+  const address = document.getElementById('s3dAddress').value.trim() || 'India';
+  const phone = document.getElementById('s3dPhone').value.trim() || '+91 98765 43210';
+
+  const c = document.createElement('canvas');
+  c.width = 1080;
+  c.height = 1080;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(540, 360, 40, 540, 540, 760);
+  g.addColorStop(0, '#2a1f4d');
+  g.addColorStop(1, '#07090f');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 1080, 1080);
+
+  // Subtle perspective skew card
+  ctx.save();
+  ctx.translate(540, 530);
+  ctx.transform(1, -0.05, 0.04, 0.96, 0, 0);
+  drawRoundedRect(ctx, -350, -340, 700, 680, 36);
+  ctx.fillStyle = '#131823';
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  if (state.shop3dImgs[0]) {
+    drawImageCover(ctx, state.shop3dImgs[0], -350, -340, 700, 680, 1);
+  } else {
+    const cg = ctx.createLinearGradient(-350, -340, 350, 340);
+    cg.addColorStop(0, '#4c1d95');
+    cg.addColorStop(1, '#0f172a');
+    ctx.fillStyle = cg;
+    ctx.fillRect(-350, -340, 700, 680);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.fillRect(-350, 120, 700, 220);
+  ctx.restore();
+
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 8;
+  drawRoundedRect(ctx, -350, -340, 700, 680, 36);
+  ctx.stroke();
+
+  // Floating 3D Signboard
+  ctx.fillStyle = '#ff6b2b';
+  drawRoundedRect(ctx, -250, -380, 500, 82, 41);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.font = '900 34px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText(brand.toUpperCase(), 0, -327);
+
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = '900 38px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText(offer.toUpperCase(), 0, 185);
+  ctx.fillStyle = '#fff';
+  ctx.font = '700 28px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText(`📍 ${address}`, 0, 240);
+  ctx.fillStyle = '#86efac';
+  ctx.font = '700 26px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText(`📲 WhatsApp: ${phone}`, 0, 290);
+  ctx.restore();
+
+  const a = document.createElement('a');
+  a.download = 'vyapar-3d-shop.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+  showToast('3D Shop Showcase PNG downloaded!');
+});
+
 (async function init() {
   try {
     const res = await fetch('/api/health');
@@ -2153,4 +2452,5 @@ document.getElementById('schedulePosterBtn').addEventListener('click', () => {
   updateTopbar();
   renderPoster();
   drawVideoFrame(0.35);
+  render3dShowcase();
 })();
