@@ -1,0 +1,10 @@
+{
+  "name": "vyapar-studio-ai",
+  "version": "1.0.0",
+  "description": "VyaparStudio AI - Indian Creators & Small Business AI Studio Demo",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  }
+}

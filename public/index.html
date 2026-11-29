@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VyaparStudio AI — Indian Creators &amp; Small Business AI Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⚡</div>
+        <div>
+          <div class="brand-title">VyaparStudio <span class="accent">AI</span></div>
+          <div class="brand-sub">Creators &amp; Small Business Marketing Studio</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="brand-kit-pill" title="Switch or Edit Saved Brand Kit">
+          <span class="bk-label">🏷️ Brand:</span>
+          <select id="brandSelect" aria-label="Active Brand Kit"></select>
+          <button id="editBrandBtn" class="bk-btn" type="button" title="Edit Brand Kit">✏️</button>
+          <button id="newBrandBtn" class="bk-btn" type="button" title="New Brand Kit">＋</button>
+        </div>
+        <button id="historyBtn" class="icon-btn" type="button" title="Saved Scripts &amp; Copy History">
+          📚 History (<span id="historyCount">0</span>)
+        </button>
+        <span id="modeBadge" class="badge badge-demo">● Instant Demo Mode</span>
+        <button id="creditsBtn" class="pill-btn" type="button" title="View SaaS Pricing &amp; Credits">
+          <span>✨ Credits: <strong id="creditsCount">10</strong></span>
+          <span id="planPillTag" class="pill-tag">Upgrade ₹199</span>
+        </button>
+        <button id="accountBtn" class="icon-btn" type="button" title="Account &amp; Billing">
+          👤 Sign In
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" title="API Key Settings">
+          ⚙️ AI Key
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <section class="hero-strip">
+        <div>
+          <h1>Script Se Video Reel, Poster &amp; WhatsApp Copy — Ek Hi Jagah</h1>
+          <p>Dukaan, salon, cafe, coaching ya creator page — Hinglish, Hindi aur regional languages mein ready-to-post content banayein.</p>
+        </div>
+        <div class="tab-bar" role="tablist" aria-label="Studio Tools">
+          <button class="tab-btn active" data-tab="reels" role="tab" aria-selected="true">🎬 1. Reels Script</button>
+          <button class="tab-btn" data-tab="video" role="tab" aria-selected="false">🎥 2. Reel Video Maker</button>
+          <button class="tab-btn" data-tab="poster" role="tab" aria-selected="false">🎨 3. Poster Maker</button>
+          <button class="tab-btn" data-tab="whatsapp" role="tab" aria-selected="false">💬 4. WhatsApp Copy</button>
+          <button class="tab-btn" data-tab="calendar" role="tab" aria-selected="false">📅 5. 30-Day Calendar</button>
+        </div>
+      </section>
+
+      <!-- TAB 1: REELS SCRIPT AI -->
+      <section id="tab-reels" class="studio-panel active">
+        <div class="grid-two">
+          <form id="reelForm" class="card form-card">
+            <div class="card-head">
+              <h2>Reels &amp; Shorts Script Generator</h2>
+              <span class="mini-hint">1 Credit</span>
+            </div>
+
+            <div class="field-row">
+              <label>
+                <span>Business / Brand Name</span>
+                <input type="text" name="businessName" id="rBrand" value="GlowUp Unisex Salon" required />
+              </label>
+              <label>
+                <span>City / Area</span>
+                <input type="text" name="city" id="rCity" value="Pune" />
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label>
+                <span>Category</span>
+                <select name="category" id="rCategory">
+                  <option value="salon">Salon &amp; Beauty</option>
+                  <option value="cafe">Cafe &amp; Food</option>
+                  <option value="boutique">Boutique &amp; Fashion</option>
+                  <option value="gym">Gym &amp; Fitness</option>
+                  <option value="coaching">Coaching &amp; EdTech</option>
+                  <option value="realestate">Real Estate &amp; Interiors</option>
+                  <option value="creator">Digital Creator / Freelancer</option>
+                </select>
+              </label>
+              <label>
+                <span>Language</span>
+                <select name="language" id="rLanguage">
+                  <option value="Hinglish">Hinglish (Best Reach)</option>
+                  <option value="Hindi">Hindi (हिंदी)</option>
+                  <option value="English">English</option>
+                  <option value="Marathi">Marathi (मराठी)</option>
+                  <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label>
+                <span>Tone</span>
+                <select name="tone" id="rTone">
+                  <option value="relatable">Relatable &amp; Engaging</option>
+                  <option value="urgent">Urgent Offer / FOMO</option>
+                  <option value="funny">Light &amp; Funny</option>
+                  <option value="luxury">Premium / Luxury</option>
+                </select>
+              </label>
+              <label>
+                <span>Main Offer / Topic</span>
+                <input type="text" name="offer" id="rOffer" value="Flat 40% Off Hair Spa + Keratin" required />
+              </label>
+            </div>
+
+            <button class="primary-btn" type="submit" id="reelSubmitBtn">
+              ⚡ Generate Viral Reel Script
+            </button>
+          </form>
+
+          <div class="card output-card" id="reelOutput">
+            <div class="card-head">
+              <h2>Generated Script</h2>
+              <div class="btn-inline">
+                <button class="accent-ghost-btn" type="button" id="sendToVideoBtn" disabled>🎥 Make Video</button>
+                <button class="ghost-btn" type="button" id="openTeleprompterBtn" disabled>📜 Teleprompter</button>
+                <button class="ghost-btn" type="button" id="copyAllReelBtn" disabled>📋 Copy All</button>
+              </div>
+            </div>
+            <div id="reelResultBody" class="empty-state">
+              <div class="empty-icon">🎬</div>
+              <p>Left side mein apni details bharein aur <strong>Generate Viral Reel Script</strong> par click karein — phir ek click mein uska <strong>Reel Video</strong> banayein!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: AUTO REEL VIDEO MAKER -->
+      <section id="tab-video" class="studio-panel">
+        <div class="grid-two">
+          <div class="card form-card">
+            <div class="card-head">
+              <h2>Auto 9:16 Reel Video Maker</h2>
+              <span class="mini-hint">Free Browser Render</span>
+            </div>
+
+            <form id="videoForm">
+              <div class="field-row">
+                <label>
+                  <span>Brand Name</span>
+                  <input type="text" id="vBrand" value="GlowUp Unisex Salon" />
+                </label>
+                <label>
+                  <span>Offer Badge</span>
+                  <input type="text" id="vBadge" value="FLAT 40% OFF" />
+                </label>
+              </div>
+
+              <label>
+                <span>Scene 1 — 3s Viral Hook</span>
+                <input type="text" id="vHook" value="90% log yeh galti karte hain — par GlowUp Unisex Salon ke paas hai smart solution!" />
+              </label>
+
+              <label>
+                <span>Scene 2 — Problem / Value</span>
+                <input type="text" id="vBody" value="Pune mein shaadi ya party ke liye instant glow aur styling ab budget mein." />
+              </label>
+
+              <label>
+                <span>Scene 3 — Main Offer</span>
+                <input type="text" id="vOfferLine" value="Flat 40% Off Hair Spa + Keratin — Best quality aur fast service ke saath!" />
+              </label>
+
+              <div class="field-row">
+                <label>
+                  <span>Scene 4 — Call To Action</span>
+                  <input type="text" id="vCta" value="DM karein 'OFFER' ya WhatsApp par book karein!" />
+                </label>
+                <label>
+                  <span>WhatsApp / Location</span>
+                  <input type="text" id="vContact" value="+91 98765 43210 • Pune" />
+                </label>
+              </div>
+
+              <div class="field-row">
+                <label>
+                  <span>Video Theme</span>
+                  <select id="vTheme">
+                    <option value="royal">Royal Maroon &amp; Gold</option>
+                    <option value="saffron">Festive Saffron Pop</option>
+                    <option value="midnight">Midnight Neon Tech</option>
+                    <option value="emerald">Emerald Mint Luxury</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Seconds Per Scene</span>
+                  <select id="vSceneSec">
+                    <option value="2.5">2.5s (10s Fast Reel)</option>
+                    <option value="3" selected>3.0s (12s Standard)</option>
+                    <option value="4">4.0s (16s Detailed)</option>
+                  </select>
+                </label>
+              </div>
+
+              <label>
+                <span>Optional Product / Shop Photos (1–4 images for slideshow)</span>
+                <input type="file" id="vPhotos" accept="image/*" multiple class="file-input" />
+              </label>
+
+              <div class="voiceover-box">
+                <div class="vo-head">
+                  <label class="checkbox-row vo-check">
+                    <input type="checkbox" id="vVoiceover" checked />
+                    <span>🎙️ AI Voiceover Preview (Hindi / Indian English)</span>
+                  </label>
+                  <button type="button" id="testVoiceBtn" class="copy-mini">🗣️ Test Voice</button>
+                </div>
+                <div class="field-row">
+                  <label>
+                    <span>Voice Accent &amp; Actor</span>
+                    <select id="vVoiceLang">
+                      <option value="hi-IN|Lekha">Lekha — Hindi / Hinglish</option>
+                      <option value="en-IN|Aman" selected>Aman — Indian Male (en-IN)</option>
+                      <option value="en-IN|Tara">Tara — Indian Female (en-IN)</option>
+                      <option value="en-IN|Rishi">Rishi — Energetic Male (en-IN)</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Voice Speed</span>
+                    <select id="vVoiceRate">
+                      <option value="0.9">0.9x (Calm)</option>
+                      <option value="1" selected>1.0x (Natural)</option>
+                      <option value="1.15">1.15x (Energetic)</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="vMusic" checked />
+                <span>Include Upbeat Background Music in Export</span>
+              </label>
+
+              <div class="btn-row">
+                <button type="button" id="playVideoBtn" class="ghost-btn full-w">▶️ Play Preview</button>
+                <button type="button" id="videoTeleprompterBtn" class="ghost-btn">📜 Teleprompter</button>
+                <button type="button" id="exportVideoBtn" class="primary-btn">⬇️ Render HD .MP4 (With Voice)</button>
+              </div>
+              <div id="videoRenderStatus" class="render-status" hidden></div>
+            </form>
+          </div>
+
+          <div class="card output-card poster-preview-card">
+            <div class="card-head">
+              <h2>9:16 Reel Preview</h2>
+              <span id="videoSceneIndicator" class="mini-hint">Scene 1 / 4 • 720×1280</span>
+            </div>
+            <div class="canvas-wrap video-wrap">
+              <canvas id="videoCanvas" width="720" height="1280"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FESTIVAL & OFFER POSTER MAKER -->
+      <section id="tab-poster" class="studio-panel">
+        <div class="grid-two poster-grid">
+          <div class="card form-card">
+            <div class="card-head">
+              <h2>1-Click Festival &amp; Offer Poster</h2>
+              <span class="mini-hint">Instant PNG Export</span>
+            </div>
+
+            <div class="preset-chips" id="posterPresets">
+              <button type="button" class="chip active" data-preset="diwali">🪔 Diwali Dhamaka</button>
+              <button type="button" class="chip" data-preset="weekend">🔥 Weekend Sale</button>
+              <button type="button" class="chip" data-preset="opening">🎉 Grand Opening</button>
+              <button type="button" class="chip" data-preset="newarrival">✨ New Arrival</button>
+            </div>
+
+            <form id="posterForm">
+              <div class="field-row">
+                <label>
+                  <span>Shop / Brand Name</span>
+                  <input type="text" id="pBrand" value="Shreeji Ethnic Boutique" />
+                </label>
+                <label>
+                  <span>Offer Badge</span>
+                  <input type="text" id="pBadge" value="FLAT 40% OFF" />
+                </label>
+              </div>
+
+              <label>
+                <span>Main Headline</span>
+                <input type="text" id="pHeadline" value="Shubh Diwali Mega Festive Sale!" />
+              </label>
+
+              <label>
+                <span>Subtext / Details</span>
+                <input type="text" id="pSubtext" value="Designer Kurtis, Sarees &amp; Lehengas starting at ₹799 only" />
+              </label>
+
+              <div class="field-row">
+                <label>
+                  <span>WhatsApp / Phone</span>
+                  <input type="text" id="pPhone" value="+91 98765 43210" />
+                </label>
+                <label>
+                  <span>City / Address</span>
+                  <input type="text" id="pAddress" value="FC Road, Pune" />
+                </label>
+              </div>
+
+              <div class="field-row">
+                <label>
+                  <span>Color Theme</span>
+                  <select id="pTheme">
+                    <option value="royal">Royal Maroon &amp; Gold</option>
+                    <option value="saffron">Festive Saffron Pop</option>
+                    <option value="midnight">Midnight Neon Tech</option>
+                    <option value="emerald">Emerald Mint Luxury</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Format Size</span>
+                  <select id="pFormat">
+                    <option value="square">Instagram Post (1080×1080)</option>
+                    <option value="story">WhatsApp Status (1080×1920)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="field-row">
+                <label>
+                  <span>Optional Brand Logo</span>
+                  <input type="file" id="pLogo" accept="image/*" class="file-input" />
+                </label>
+                <label>
+                  <span>Festive / Trust Sticker</span>
+                  <select id="pSticker">
+                    <option value="none">No Sticker</option>
+                    <option value="sale" selected>🔥 Hot Offer Burst</option>
+                    <option value="diya">🪔 Festive Diya Seal</option>
+                    <option value="fivestar">⭐ 5-Star Rated</option>
+                    <option value="verified">✅ Verified Local</option>
+                    <option value="launch">🎉 Grand Launch</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="pWatermark" checked />
+                <span>Show Free Plan Watermark (Uncheck for Pro Preview)</span>
+              </label>
+
+              <div class="btn-row">
+                <button type="button" id="downloadPosterBtn" class="primary-btn">
+                  ⬇️ Download HD PNG
+                </button>
+                <button type="button" id="sharePosterBtn" class="whatsapp-btn">
+                  📲 Share to WhatsApp
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card output-card poster-preview-card">
+            <div class="card-head">
+              <h2>Live Poster Preview</h2>
+              <span id="posterDimLabel" class="mini-hint">1080 × 1080 px</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="posterCanvas" width="1080" height="1080"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: WHATSAPP SALES COPY -->
+      <section id="tab-whatsapp" class="studio-panel">
+        <div class="grid-two">
+          <form id="waForm" class="card form-card">
+            <div class="card-head">
+              <h2>WhatsApp Broadcast &amp; Catalog Copy</h2>
+              <span class="mini-hint">1 Credit</span>
+            </div>
+
+            <div class="field-row">
+              <label>
+                <span>Store / Business Name</span>
+                <input type="text" name="businessName" id="wBrand" value="Desi Spice Kitchen" required />
+              </label>
+              <label>
+                <span>Language</span>
+                <select name="language">
+                  <option value="Hinglish">Hinglish</option>
+                  <option value="English">English</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              <span>Product / Service Name</span>
+              <input type="text" name="productName" value="Homemade Festive Dry-Fruit Gift Box (500g)" required />
+            </label>
+
+            <div class="field-row">
+              <label>
+                <span>Offer Price</span>
+                <input type="text" name="price" value="₹699" />
+              </label>
+              <label>
+                <span>Original MRP</span>
+                <input type="text" name="originalPrice" value="₹1,199" />
+              </label>
+            </div>
+
+            <label>
+              <span>Key Benefit / USP</span>
+              <input type="text" name="benefit" value="100% pure roasted dry fruits, luxury gift box &amp; free same-day delivery" />
+            </label>
+
+            <button class="primary-btn" type="submit" id="waSubmitBtn">
+              💬 Generate WhatsApp Sales Copy
+            </button>
+          </form>
+
+          <div class="card output-card">
+            <div class="card-head">
+              <h2>Ready-to-Send Messages</h2>
+              <div class="btn-inline">
+                <button class="whatsapp-btn sm-wa-btn" type="button" id="shareWaDirectBtn" disabled>📲 Open WhatsApp</button>
+                <button class="ghost-btn" type="button" id="copyWaBtn" disabled>📋 Copy Broadcast</button>
+              </div>
+            </div>
+            <div id="waResultBody" class="empty-state">
+              <div class="empty-icon">💬</div>
+              <p>Apne product ki details daalein aur 1 click mein high-converting WhatsApp broadcast + follow-up messages paayein.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: 30-DAY FESTIVAL & CONTENT CALENDAR -->
+      <section id="tab-calendar" class="studio-panel">
+        <div class="card">
+          <div class="calendar-toolbar">
+            <div>
+              <h2>📅 30-Day Festival &amp; Growth Content Calendar</h2>
+              <p class="calendar-sub">Aapke active Brand Kit ke hisaab se poore 30 din ka Reels, Posters aur WhatsApp plan — kisi bhi din par click karke turant banayein.</p>
+            </div>
+            <div class="btn-inline">
+              <button type="button" id="generateCalendarBtn" class="primary-btn">⚡ Generate 30-Day Plan</button>
+            </div>
+          </div>
+
+          <div class="preset-chips" id="calendarFilters">
+            <button type="button" class="chip active" data-cal-filter="all">All 30 Days</button>
+            <button type="button" class="chip" data-cal-filter="reel">🎬 Reels Only</button>
+            <button type="button" class="chip" data-cal-filter="poster">🎨 Posters Only</button>
+            <button type="button" class="chip" data-cal-filter="whatsapp">💬 WhatsApp Only</button>
+          </div>
+
+          <div id="calendarGrid" class="calendar-grid">
+            <div class="empty-state full-span">
+              <div class="empty-icon">📅</div>
+              <p><strong>Generate 30-Day Plan</strong> par click karein — har din ke liye ready topic, hook aur 1-click tool launcher milega.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PRICING & RAZORPAY UPI CHECKOUT MODAL -->
+  <dialog id="pricingModal" class="modal pricing-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>💳 Plans &amp; Razorpay / UPI Checkout</h3>
+        <button type="button" class="close-btn" data-close="pricingModal">✕</button>
+      </div>
+
+      <div id="plansStep">
+        <p class="modal-sub">Apna plan chunein aur UPI / Card se instant upgrade karein (Sandbox Test Mode active jab tak live Razorpay keys na hon).</p>
+        <div class="pricing-grid three-col">
+          <div class="price-box">
+            <div class="plan-name">Credits Top-Up</div>
+            <div class="plan-price">₹99 <span>/ one-time</span></div>
+            <ul>
+              <li>✓ +25 AI Credits</li>
+              <li>✓ Never Expires</li>
+              <li>✓ All Tools Access</li>
+            </ul>
+            <button type="button" class="ghost-btn full-w" data-buy-plan="topup_25">Buy +25 Credits</button>
+          </div>
+          <div class="price-box">
+            <div class="plan-name">Starter Monthly</div>
+            <div class="plan-price">₹199 <span>/ month</span></div>
+            <ul>
+              <li>✓ +100 Monthly Credits</li>
+              <li>✓ Zero Watermark Posters</li>
+              <li>✓ Saved Brand Kits</li>
+            </ul>
+            <button type="button" class="ghost-btn full-w" data-buy-plan="starter_199">Choose Starter</button>
+          </div>
+          <div class="price-box featured">
+            <div class="plan-tag">Best Value</div>
+            <div class="plan-name">Business Pro</div>
+            <div class="plan-price">₹499 <span>/ month</span></div>
+            <ul>
+              <li>✓ Unlimited AI Scripts &amp; Copy</li>
+              <li>✓ Zero Watermark Posters &amp; Reels</li>
+              <li>✓ Full 30-Day Calendar + Voiceover</li>
+            </ul>
+            <button type="button" class="primary-btn full-w" data-buy-plan="pro_499">Upgrade to Pro ⚡</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="checkoutStep" class="checkout-box" hidden>
+        <div class="checkout-summary">
+          <div>
+            <div class="checkout-label">Selected Plan</div>
+            <div id="coPlanName" class="checkout-plan">Business Pro Monthly</div>
+            <div id="coOrderId" class="checkout-order">Order ID: order_demo_...</div>
+          </div>
+          <div id="coAmount" class="checkout-amount">₹499</div>
+        </div>
+
+        <div class="checkout-methods">
+          <div class="checkout-label">Select Payment Method (Razorpay / UPI Sandbox)</div>
+          <div class="preset-chips" id="upiMethods">
+            <button type="button" class="chip active" data-pay-method="UPI • GPay / PhonePe">📱 UPI (GPay / PhonePe)</button>
+            <button type="button" class="chip" data-pay-method="UPI ID / QR">🔳 Enter UPI ID</button>
+            <button type="button" class="chip" data-pay-method="Card / NetBanking">💳 Card / NetBanking</button>
+          </div>
+          <label>
+            <span>UPI ID / Reference (Optional in Test Mode)</span>
+            <input type="text" id="coUpiId" value="vyapar@okicici" />
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="coBackBtn" class="ghost-btn">← Back</button>
+          <button type="button" id="coPayNowBtn" class="primary-btn">🔒 Pay Securely Now</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ACCOUNT & AUTH MODAL -->
+  <dialog id="authModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="authModalTitle">👤 Account &amp; Billing</h3>
+        <button type="button" class="close-btn" data-close="authModal">✕</button>
+      </div>
+
+      <div id="authGuestView">
+        <div class="preset-chips">
+          <button type="button" id="authTabLogin" class="chip active">Sign In</button>
+          <button type="button" id="authTabRegister" class="chip">Create Free Account</button>
+          <button type="button" id="authDemoFillBtn" class="copy-mini">⚡ Fill Demo User</button>
+        </div>
+
+        <form id="authForm">
+          <label id="authNameWrap" hidden>
+            <span>Your Name / Business Owner</span>
+            <input type="text" id="authName" placeholder="e.g., Rahul Sharma" />
+          </label>
+          <label>
+            <span>Email or WhatsApp Number</span>
+            <input type="text" id="authIdentifier" required placeholder="rahul@vyapar.in or 9876543210" />
+          </label>
+          <label>
+            <span>Password</span>
+            <input type="password" id="authPassword" required placeholder="Min 4 characters" />
+          </label>
+          <label id="authReferralWrap" hidden>
+            <span>Friend's Referral Code (Optional — Get +10 Bonus Credits)</span>
+            <input type="text" id="authReferral" placeholder="e.g., VYAPAR-A1B2" />
+          </label>
+          <button type="submit" id="authSubmitBtn" class="primary-btn">Sign In</button>
+        </form>
+      </div>
+
+      <div id="authUserView" hidden>
+        <div class="account-card">
+          <div>
+            <div id="acctName" class="acct-name">User</div>
+            <div id="acctId" class="acct-sub">email</div>
+          </div>
+          <div class="acct-right">
+            <span id="acctPlanBadge" class="badge badge-demo">FREE</span>
+            <div id="acctCredits" class="acct-credits">10 Credits</div>
+          </div>
+        </div>
+
+        <div class="referral-card">
+          <div>
+            <div class="checkout-label">🎁 Refer &amp; Earn (+10 Credits Each)</div>
+            <div class="ref-code-row">
+              <span>Code: <strong id="acctRefCode">VYAPAR-XXXX</strong></span>
+              <span class="ref-count" id="acctRefCount">0 Referrals</span>
+            </div>
+          </div>
+          <div class="btn-inline">
+            <button type="button" id="copyRefLinkBtn" class="copy-mini">📋 Copy Link</button>
+            <button type="button" id="shareRefWaBtn" class="copy-mini">📲 WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="checkout-label" style="margin: 14px 0 8px;">Recent Payment Invoices</div>
+        <div id="acctOrdersList" class="history-list"></div>
+
+        <div class="btn-row" style="margin-top: 16px;">
+          <button type="button" id="acctUpgradeBtn" class="primary-btn">💳 Upgrade / Top-Up</button>
+          <button type="button" id="logoutBtn" class="ghost-btn">Logout</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- API KEY SETTINGS MODAL -->
+  <dialog id="settingsModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>AI Engine Settings</h3>
+        <button type="button" class="close-btn" data-close="settingsModal">✕</button>
+      </div>
+      <p class="modal-sub">Abhi app <strong>Instant Demo Mode</strong> par chal raha hai (bina API key ke). Live Google Gemini AI use karne ke liye neeche apni API key daal sakte hain (sirf aapke browser mein save hogi).</p>
+      <label class="modal-field">
+        <span>Optional Gemini API Key</span>
+        <input type="password" id="geminiKeyInput" placeholder="AIza..." />
+      </label>
+      <div class="btn-row">
+        <button type="button" id="saveKeyBtn" class="primary-btn">Save Key</button>
+        <button type="button" id="clearKeyBtn" class="ghost-btn">Use Demo Mode</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- BRAND KIT MODAL -->
+  <dialog id="brandModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="brandModalTitle">Saved Brand Kit</h3>
+        <button type="button" class="close-btn" data-close="brandModal">✕</button>
+      </div>
+      <p class="modal-sub">Ek baar save karein — har Reel Script, Video, Poster aur WhatsApp Copy mein details auto-fill ho jayengi.</p>
+      <form id="brandKitForm">
+        <input type="hidden" id="bkId" />
+        <div class="field-row">
+          <label>
+            <span>Brand / Shop Name</span>
+            <input type="text" id="bkName" required placeholder="e.g., GlowUp Unisex Salon" />
+          </label>
+          <label>
+            <span>Category</span>
+            <select id="bkCategory">
+              <option value="salon">Salon &amp; Beauty</option>
+              <option value="cafe">Cafe &amp; Food</option>
+              <option value="boutique">Boutique &amp; Fashion</option>
+              <option value="gym">Gym &amp; Fitness</option>
+              <option value="coaching">Coaching &amp; EdTech</option>
+              <option value="realestate">Real Estate &amp; Interiors</option>
+              <option value="creator">Digital Creator / Freelancer</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label>
+            <span>City</span>
+            <input type="text" id="bkCity" placeholder="Pune" />
+          </label>
+          <label>
+            <span>WhatsApp / Phone</span>
+            <input type="text" id="bkPhone" placeholder="+91 98765 43210" />
+          </label>
+        </div>
+        <div class="field-row">
+          <label>
+            <span>Shop Address / Area</span>
+            <input type="text" id="bkAddress" placeholder="FC Road, Pune" />
+          </label>
+          <label>
+            <span>Default Language</span>
+            <select id="bkLanguage">
+              <option value="Hinglish">Hinglish</option>
+              <option value="Hindi">Hindi</option>
+              <option value="English">English</option>
+              <option value="Marathi">Marathi</option>
+              <option value="Gujarati">Gujarati</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label>
+            <span>Brand Color Theme</span>
+            <select id="bkTheme">
+              <option value="royal">Royal Maroon &amp; Gold</option>
+              <option value="saffron">Festive Saffron Pop</option>
+              <option value="midnight">Midnight Neon Tech</option>
+              <option value="emerald">Emerald Mint Luxury</option>
+            </select>
+          </label>
+          <label>
+            <span>Default Offer / Tagline</span>
+            <input type="text" id="bkOffer" placeholder="Flat 40% Off Hair Spa" />
+          </label>
+        </div>
+        <label>
+          <span>Brand Logo (Optional — auto-applies on Posters)</span>
+          <input type="file" id="bkLogoFile" accept="image/*" class="file-input" />
+        </label>
+        <div id="bkLogoPreviewWrap" class="bk-logo-preview" hidden>
+          <img id="bkLogoPreview" alt="Brand Logo Preview" />
+          <button type="button" id="bkClearLogoBtn" class="copy-mini">Remove Logo</button>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="primary-btn">💾 Save &amp; Apply Brand Kit</button>
+          <button type="button" id="bkDeleteBtn" class="ghost-btn">🗑️ Delete</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- SAVED HISTORY MODAL -->
+  <dialog id="historyModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📚 Saved Scripts &amp; Copy History</h3>
+        <button type="button" class="close-btn" data-close="historyModal">✕</button>
+      </div>
+      <p class="modal-sub">Aapke generate kiye hue scripts aur WhatsApp campaigns yahan auto-save hote hain.</p>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </dialog>
+
+  <!-- TELEPROMPTER & SELF-RECORD MODAL -->
+  <dialog id="teleprompterModal" class="modal teleprompter-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📜 Creator Teleprompter Studio</h3>
+        <button type="button" class="close-btn" data-close="teleprompterModal">✕</button>
+      </div>
+      <div class="tp-controls">
+        <button type="button" id="tpPlayBtn" class="primary-btn tp-btn">▶️ Auto-Scroll</button>
+        <button type="button" id="tpResetBtn" class="ghost-btn">↺ Reset</button>
+        <label class="tp-slider">
+          <span>Speed</span>
+          <input type="range" id="tpSpeed" min="1" max="8" value="3" />
+        </label>
+        <label class="tp-slider">
+          <span>Font</span>
+          <input type="range" id="tpFontSize" min="22" max="48" value="32" />
+        </label>
+        <label class="checkbox-row tp-mirror-check">
+          <input type="checkbox" id="tpMirror" />
+          <span>Mirror</span>
+        </label>
+        <button type="button" id="tpCamBtn" class="ghost-btn">📷 Camera Preview</button>
+      </div>
+
+      <div class="tp-stage">
+        <video id="tpVideo" class="tp-video" autoplay muted playsinline hidden></video>
+        <div id="tpViewport" class="tp-viewport">
+          <div class="tp-focus-line" aria-hidden="true"></div>
+          <div id="tpText" class="tp-text"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <nav class="mobile-nav" aria-label="Mobile Navigation">
+    <button type="button" class="mnav-btn active" data-tab="reels">🎬<span>Script</span></button>
+    <button type="button" class="mnav-btn" data-tab="video">🎥<span>Video</span></button>
+    <button type="button" class="mnav-btn" data-tab="poster">🎨<span>Poster</span></button>
+    <button type="button" class="mnav-btn" data-tab="whatsapp">💬<span>WhatsApp</span></button>
+    <button type="button" class="mnav-btn" data-tab="calendar">📅<span>30-Day</span></button>
+  </nav>
+
+  <script src="/app.js"></script>
+</body>
+</html>
