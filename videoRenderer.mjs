@@ -49,9 +49,10 @@ async function synthesizeSpeechWav({ text, voiceName, voiceLang, wpm, tmpDir, id
       const aiffPath = path.join(tmpDir, `speech_${idx}.aiff`);
       await runCmd('say', ['-v', voiceName, '-r', String(wpm), '-o', aiffPath, text]);
       await runCmd('ffmpeg', ['-y', '-i', aiffPath, '-ar', '44100', '-ac', '2', speechPath]);
-      return speechPath;
+      const dur = await getAudioDurationSec(speechPath);
+      if (dur > 0.15) return speechPath;
     } catch {
-      // Fall through to Linux/fallback engines if say fails
+      // Fall through to Linux/fallback engines if say fails or is silent
     }
   }
 
@@ -59,9 +60,10 @@ async function synthesizeSpeechWav({ text, voiceName, voiceLang, wpm, tmpDir, id
     try {
       const rawWav = path.join(tmpDir, `espeak_${idx}.wav`);
       const langFlag = voiceLang === 'hi-IN' ? 'hi' : 'en-in';
-      await runCmd(bin, ['-v', langFlag, '-s', String(wpm), '-w', rawWav, text]);
+      await runCmd(bin, ['-v', langFlag, '-s', String(wpm), '-p', '54', '-w', rawWav, text]);
       await runCmd('ffmpeg', ['-y', '-i', rawWav, '-ar', '44100', '-ac', '2', speechPath]);
-      return speechPath;
+      const dur = await getAudioDurationSec(speechPath);
+      if (dur > 0.15) return speechPath;
     } catch {
       // Try next binary
     }
@@ -97,6 +99,7 @@ export async function renderReelMp4({
     const framePaths = [];
     const sceneAudioPaths = [];
     const sceneDurations = [];
+    let voiceAudibleCount = 0;
 
     for (let i = 0; i < 4; i += 1) {
       const dataUrl = String(sceneImages[i] || '');
@@ -121,6 +124,7 @@ export async function renderReelMp4({
         });
         if (speechPath && fs.existsSync(speechPath)) {
           spokenDur = await getAudioDurationSec(speechPath);
+          if (spokenDur > 0.15) voiceAudibleCount += 1;
         }
       }
 
@@ -181,7 +185,7 @@ export async function renderReelMp4({
     if (includeMusic) {
       // Soft ambient warm chord pad mixed gently under the voiceover
       const bgmExpr =
-        '0.05*sin(2*PI*261.63*t)+0.04*sin(2*PI*329.63*t)+0.04*sin(2*PI*392.00*t)+0.025*sin(2*PI*523.25*t)*(0.5+0.5*sin(2*PI*2*t))';
+        '0.04*sin(2*PI*261.63*t)+0.03*sin(2*PI*329.63*t)+0.03*sin(2*PI*392.00*t)+0.018*sin(2*PI*523.25*t)*(0.5+0.5*sin(2*PI*2*t))';
       await runCmd('ffmpeg', [
         '-y',
         '-i',
@@ -191,7 +195,7 @@ export async function renderReelMp4({
         '-i',
         `aevalsrc=${bgmExpr}:s=44100:d=${totalDur.toFixed(2)}`,
         '-filter_complex',
-        '[0:a]volume=1.3[v];[1:a]aformat=channel_layouts=stereo,volume=0.45[m];[v][m]amix=inputs=2:duration=first:dropout_transition=2[aout]',
+        '[0:a]volume=1.8[v];[1:a]aformat=channel_layouts=stereo,volume=0.18[m];[v][m]amix=inputs=2:duration=first:dropout_transition=2[aout]',
         '-map',
         '[aout]',
         finalAudioPath,
@@ -288,7 +292,7 @@ export async function renderReelMp4({
     return {
       buffer: mp4Buffer,
       durationSec: Number(totalDur.toFixed(2)),
-      voiceUsed: includeVoice ? resolvedVoice : null,
+      voiceUsed: voiceAudibleCount > 0 ? resolvedVoice : 'music-only',
     };
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
