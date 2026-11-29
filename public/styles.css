@@ -1046,7 +1046,7 @@ input:focus, select:focus {
     bottom: 0;
     z-index: 40;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     background: rgba(15, 19, 28, 0.95);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
@@ -1076,4 +1076,66 @@ input:focus, select:focus {
     color: var(--accent-2);
     background: rgba(255, 138, 43, 0.12);
   }
+}
+
+.textarea-input,
+input[type="datetime-local"] {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+}
+
+.textarea-input:focus,
+input[type="datetime-local"]:focus {
+  border-color: var(--accent);
+}
+
+.studio-links-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
+.studio-links-box .ghost-btn {
+  text-decoration: none;
+}
+
+.sched-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sched-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sched-caption {
+  font-size: 0.84rem;
+  color: var(--muted);
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+.sched-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }

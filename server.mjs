@@ -12,6 +12,11 @@ import {
   getHistoryList,
   addHistoryItem,
   deleteHistoryItem,
+  getScheduledPosts,
+  addScheduledPost,
+  updateScheduledPostStatus,
+  deleteScheduledPost,
+  seedLaunchPackPosts,
 } from './storage.mjs';
 import {
   PLANS,
@@ -408,6 +413,39 @@ const server = http.createServer(async (req, res) => {
     const id = parsedUrl.searchParams.get('id');
     if (!id) return sendJson(res, 400, { error: 'Missing history id' });
     return sendJson(res, 200, { items: deleteHistoryItem(ownerId, id) });
+  }
+
+  if (req.method === 'GET' && cleanUrl === '/api/scheduler') {
+    const user = getUserFromRequest(req);
+    return sendJson(res, 200, { items: getScheduledPosts(user ? user.id : 'guest') });
+  }
+
+  if (req.method === 'POST' && cleanUrl === '/api/scheduler') {
+    try {
+      const user = getUserFromRequest(req);
+      const ownerId = user ? user.id : 'guest';
+      const body = await readBody(req);
+      if (body.action === 'seed-launch-pack') {
+        const items = seedLaunchPackPosts(ownerId, body.siteUrl);
+        return sendJson(res, 200, { items });
+      }
+      if (body.action === 'status' && body.id) {
+        const items = updateScheduledPostStatus(ownerId, body.id, body.status);
+        return sendJson(res, 200, { items });
+      }
+      const items = addScheduledPost(ownerId, body);
+      return sendJson(res, 200, { items });
+    } catch (err) {
+      return sendJson(res, 400, { error: err.message });
+    }
+  }
+
+  if (req.method === 'DELETE' && cleanUrl === '/api/scheduler') {
+    const user = getUserFromRequest(req);
+    const ownerId = user ? user.id : 'guest';
+    const id = parsedUrl.searchParams.get('id');
+    if (!id) return sendJson(res, 400, { error: 'Missing post id' });
+    return sendJson(res, 200, { items: deleteScheduledPost(ownerId, id) });
   }
 
   if (req.method === 'POST' && cleanUrl === '/api/generate') {

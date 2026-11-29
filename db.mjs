@@ -88,6 +88,21 @@ db.exec(`
   );
 
   CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id, created_at DESC);
+
+  CREATE TABLE IF NOT EXISTS scheduled_posts (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL,
+    platform TEXT NOT NULL,
+    asset_type TEXT NOT NULL DEFAULT 'reel',
+    title TEXT NOT NULL,
+    caption TEXT NOT NULL,
+    hashtags TEXT NOT NULL DEFAULT '',
+    scheduled_for TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'scheduled',
+    created_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_scheduler_owner ON scheduled_posts(owner_id, scheduled_for ASC);
 `);
 
 export function getSetting(key) {

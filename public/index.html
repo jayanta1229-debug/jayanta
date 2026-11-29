@@ -53,6 +53,7 @@
           <button class="tab-btn" data-tab="poster" role="tab" aria-selected="false">🎨 3. Poster Maker</button>
           <button class="tab-btn" data-tab="whatsapp" role="tab" aria-selected="false">💬 4. WhatsApp Copy</button>
           <button class="tab-btn" data-tab="calendar" role="tab" aria-selected="false">📅 5. 30-Day Calendar</button>
+          <button class="tab-btn" data-tab="scheduler" role="tab" aria-selected="false">📱 6. Social Scheduler</button>
         </div>
       </section>
 
@@ -128,6 +129,7 @@
               <div class="btn-inline">
                 <button class="accent-ghost-btn" type="button" id="sendToVideoBtn" disabled>🎥 Make Video</button>
                 <button class="ghost-btn" type="button" id="openTeleprompterBtn" disabled>📜 Teleprompter</button>
+                <button class="ghost-btn" type="button" id="scheduleReelBtn" disabled>📤 Schedule</button>
                 <button class="ghost-btn" type="button" id="copyAllReelBtn" disabled>📋 Copy All</button>
               </div>
             </div>
@@ -364,6 +366,9 @@
                 <button type="button" id="sharePosterBtn" class="whatsapp-btn">
                   📲 Share to WhatsApp
                 </button>
+                <button type="button" id="schedulePosterBtn" class="ghost-btn">
+                  📤 Schedule
+                </button>
               </div>
             </form>
           </div>
@@ -469,6 +474,86 @@
             <div class="empty-state full-span">
               <div class="empty-icon">📅</div>
               <p><strong>Generate 30-Day Plan</strong> par click karein — har din ke liye ready topic, hook aur 1-click tool launcher milega.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SOCIAL MEDIA SCHEDULER (IG, FB, YOUTUBE) -->
+      <section id="tab-scheduler" class="studio-panel">
+        <div class="grid-two">
+          <form id="schedulerForm" class="card form-card">
+            <div class="card-head">
+              <h2>📱 Instagram, Facebook &amp; YouTube Scheduler</h2>
+              <button type="button" id="loadLaunchPackBtn" class="copy-mini">⚡ Load 7-Day Launch Pack</button>
+            </div>
+
+            <div class="field-row">
+              <label>
+                <span>Platform</span>
+                <select id="sPlatform" required>
+                  <option value="instagram">📸 Instagram (Reel / Post)</option>
+                  <option value="facebook">📘 Facebook Page</option>
+                  <option value="youtube">▶️ YouTube Shorts</option>
+                </select>
+              </label>
+              <label>
+                <span>Asset Type</span>
+                <select id="sAssetType">
+                  <option value="reel">🎥 9:16 HD MP4 Reel</option>
+                  <option value="poster">🎨 1080×1080 Poster PNG</option>
+                  <option value="text">📝 Text / Offer Post</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              <span>Post Title / Video Hook</span>
+              <input type="text" id="sTitle" required placeholder="e.g., 30 Second Mein Salon Ka Offer Poster Banayein" />
+            </label>
+
+            <label>
+              <span>Caption / Description</span>
+              <textarea id="sCaption" rows="4" class="textarea-input" required placeholder="Apna Hinglish caption aur link likhein..."></textarea>
+            </label>
+
+            <div class="field-row">
+              <label>
+                <span>Hashtags / Tags</span>
+                <input type="text" id="sHashtags" placeholder="#SmallBusinessIndia #ReelsIndia" />
+              </label>
+              <label>
+                <span>Schedule Date &amp; Time</span>
+                <input type="datetime-local" id="sDateTime" required />
+              </label>
+            </div>
+
+            <button type="submit" class="primary-btn">📅 Add to Publish Queue</button>
+
+            <div class="studio-links-box">
+              <div class="checkout-label">Direct Studio Shortcuts (1-Click Open)</div>
+              <div class="btn-inline">
+                <a class="ghost-btn" href="https://business.facebook.com/latest/content_calendar" target="_blank" rel="noopener noreferrer">📸 Meta Business Suite</a>
+                <a class="ghost-btn" href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">▶️ YouTube Studio</a>
+              </div>
+            </div>
+          </form>
+
+          <div class="card output-card">
+            <div class="card-head">
+              <h2>Scheduled Queue (<span id="schedCount">0</span>)</h2>
+              <div class="preset-chips" id="schedFilters" style="margin-bottom:0;">
+                <button type="button" class="chip active" data-sched-filter="all">All</button>
+                <button type="button" class="chip" data-sched-filter="instagram">IG</button>
+                <button type="button" class="chip" data-sched-filter="facebook">FB</button>
+                <button type="button" class="chip" data-sched-filter="youtube">YT</button>
+              </div>
+            </div>
+            <div id="schedulerList" class="history-list" style="max-height: 540px;">
+              <div class="empty-state">
+                <div class="empty-icon">📱</div>
+                <p>Left side se post schedule karein ya <strong>⚡ Load 7-Day Launch Pack</strong> click karke 7 din ka ready campaign load karein!</p>
+              </div>
             </div>
           </div>
         </div>
@@ -784,6 +869,7 @@
     <button type="button" class="mnav-btn" data-tab="poster">🎨<span>Poster</span></button>
     <button type="button" class="mnav-btn" data-tab="whatsapp">💬<span>WhatsApp</span></button>
     <button type="button" class="mnav-btn" data-tab="calendar">📅<span>30-Day</span></button>
+    <button type="button" class="mnav-btn" data-tab="scheduler">📱<span>Schedule</span></button>
   </nav>
 
   <script src="/app.js"></script>

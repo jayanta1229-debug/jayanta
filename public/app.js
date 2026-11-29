@@ -24,6 +24,8 @@ const state = {
   lastSpokenSceneIdx: -1,
   calendarDays: [],
   calendarFilter: 'all',
+  scheduledPosts: [],
+  schedFilter: 'all',
   tpScrollId: null,
   tpCameraStream: null,
 };
@@ -270,6 +272,7 @@ function renderReelResult(data) {
   document.getElementById('copyAllReelBtn').disabled = false;
   document.getElementById('sendToVideoBtn').disabled = false;
   document.getElementById('openTeleprompterBtn').disabled = false;
+  document.getElementById('scheduleReelBtn').disabled = false;
 
   container.innerHTML = `
     <div class="result-block">
@@ -1740,7 +1743,7 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
 
     state.user = data.user;
     state.orders = data.orders || [];
-    await Promise.all([loadBrandKits(true), loadHistory()]);
+    await Promise.all([loadBrandKits(true), loadHistory(), loadScheduledPosts()]);
     updateTopbar();
     renderAuthModal();
     if (isReg) {
@@ -1761,7 +1764,7 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   await fetch('/api/auth/logout', { method: 'POST' });
   state.user = null;
   state.orders = [];
-  await Promise.all([loadBrandKits(true), loadHistory()]);
+  await Promise.all([loadBrandKits(true), loadHistory(), loadScheduledPosts()]);
   updateTopbar();
   renderAuthModal();
   showToast('Logged out');
@@ -1945,6 +1948,190 @@ document.getElementById('clearKeyBtn').addEventListener('click', () => {
   showToast('Switched to Instant Demo Mode');
 });
 
+// ==================== SOCIAL MEDIA SCHEDULER ====================
+function defaultScheduleInputValue() {
+  const d = new Date(Date.now() + 2 * 3600_000);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
+}
+
+function renderSchedulerList() {
+  const listEl = document.getElementById('schedulerList');
+  const filtered = state.scheduledPosts.filter((p) =>
+    state.schedFilter === 'all' ? true : p.platform === state.schedFilter
+  );
+  document.getElementById('schedCount').textContent = String(state.scheduledPosts.length);
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📱</div><p>Queue abhi empty hai — Left side se post schedule karein ya <strong>⚡ Load 7-Day Launch Pack</strong> click karein!</p></div>`;
+    return;
+  }
+
+  const pBadge = {
+    instagram: '📸 Instagram',
+    facebook: '📘 Facebook',
+    youtube: '▶️ YouTube',
+  };
+
+  listEl.innerHTML = filtered
+    .map((p) => {
+      const statusCls = p.status === 'published' ? 'badge-demo' : 'badge-live';
+      const timeLabel = String(p.scheduledFor || '').replace('T', ' • ');
+      return `
+        <div class="sched-card">
+          <div class="sched-top">
+            <span class="cal-date">${pBadge[p.platform] || p.platform} • ${escapeHtml(timeLabel)}</span>
+            <span class="badge ${statusCls}">${escapeHtml(p.status.toUpperCase())}</span>
+          </div>
+          <div class="history-title">${escapeHtml(p.title)}</div>
+          <div class="sched-caption">${escapeHtml(p.caption)}${p.hashtags ? `\n\n${escapeHtml(p.hashtags)}` : ''}</div>
+          <div class="sched-actions">
+            <div class="btn-inline">
+              <button type="button" class="copy-mini" data-copy-sched="${escapeHtml(p.id)}">📋 Copy Post</button>
+              ${
+                p.status !== 'published'
+                  ? `<button type="button" class="copy-mini" data-pub-sched="${escapeHtml(p.id)}">✅ Mark Published</button>`
+                  : ''
+              }
+            </div>
+            <button type="button" class="copy-mini" data-del-sched="${escapeHtml(p.id)}">✕</button>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  listEl.querySelectorAll('[data-copy-sched]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = state.scheduledPosts.find((x) => x.id === btn.dataset.copySched);
+      if (!p) return;
+      const full = `${p.title}\n\n${p.caption}${p.hashtags ? `\n\n${p.hashtags}` : ''}`;
+      copyText(full, 'Title, caption & hashtags copied!');
+    });
+  });
+
+  listEl.querySelectorAll('[data-pub-sched]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const res = await fetch('/api/scheduler', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'status', id: btn.dataset.pubSched, status: 'published' }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        state.scheduledPosts = data.items || [];
+        renderSchedulerList();
+        showToast('Marked as Published!');
+      }
+    });
+  });
+
+  listEl.querySelectorAll('[data-del-sched]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const res = await fetch(`/api/scheduler?id=${encodeURIComponent(btn.dataset.delSched)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+        state.scheduledPosts = data.items || [];
+        renderSchedulerList();
+      }
+    });
+  });
+}
+
+async function loadScheduledPosts() {
+  try {
+    const res = await fetch('/api/scheduler');
+    const data = await res.json();
+    state.scheduledPosts = data.items || [];
+  } catch {
+    state.scheduledPosts = [];
+  }
+  renderSchedulerList();
+}
+
+document.getElementById('schedulerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    platform: document.getElementById('sPlatform').value,
+    assetType: document.getElementById('sAssetType').value,
+    title: document.getElementById('sTitle').value.trim(),
+    caption: document.getElementById('sCaption').value.trim(),
+    hashtags: document.getElementById('sHashtags').value.trim(),
+    scheduledFor: document.getElementById('sDateTime').value,
+  };
+
+  try {
+    const res = await fetch('/api/scheduler', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to schedule');
+    state.scheduledPosts = data.items || [];
+    renderSchedulerList();
+    showToast('Post added to Publish Queue!');
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById('loadLaunchPackBtn').addEventListener('click', async () => {
+  try {
+    const res = await fetch('/api/scheduler', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'seed-launch-pack',
+        siteUrl: window.location.origin,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load launch pack');
+    state.scheduledPosts = data.items || [];
+    renderSchedulerList();
+    showToast('7-Day IG, FB & YouTube Launch Pack loaded!');
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById('schedFilters').addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-sched-filter]');
+  if (!chip) return;
+  document.querySelectorAll('#schedFilters .chip').forEach((c) => c.classList.remove('active'));
+  chip.classList.add('active');
+  state.schedFilter = chip.dataset.schedFilter;
+  renderSchedulerList();
+});
+
+document.getElementById('scheduleReelBtn').addEventListener('click', () => {
+  if (!state.lastReelData) return;
+  document.getElementById('sPlatform').value = 'instagram';
+  document.getElementById('sAssetType').value = 'reel';
+  document.getElementById('sTitle').value = (state.lastReelData.hook || '').replace(/^"|"$/g, '').slice(0, 120);
+  document.getElementById('sCaption').value = state.lastReelData.caption || '';
+  document.getElementById('sHashtags').value = state.lastReelData.hashtags || '';
+  document.getElementById('sDateTime').value = defaultScheduleInputValue();
+  switchTab('scheduler');
+  showToast('Reel script loaded into Scheduler!');
+});
+
+document.getElementById('schedulePosterBtn').addEventListener('click', () => {
+  const brand = document.getElementById('pBrand').value.trim() || 'Our Store';
+  const headline = document.getElementById('pHeadline').value.trim() || 'Special Offer';
+  const sub = document.getElementById('pSubtext').value.trim();
+  const phone = document.getElementById('pPhone').value.trim();
+  document.getElementById('sPlatform').value = 'facebook';
+  document.getElementById('sAssetType').value = 'poster';
+  document.getElementById('sTitle').value = `${brand} — ${headline}`.slice(0, 120);
+  document.getElementById('sCaption').value = `${headline}\n${sub}${phone ? `\n📲 WhatsApp: ${phone}` : ''}`;
+  document.getElementById('sHashtags').value = '#LocalBusinessIndia #FestiveSale #SupportLocal';
+  document.getElementById('sDateTime').value = defaultScheduleInputValue();
+  switchTab('scheduler');
+  showToast('Poster details loaded into Scheduler!');
+});
+
 (async function init() {
   try {
     const res = await fetch('/api/health');
@@ -1953,7 +2140,8 @@ document.getElementById('clearKeyBtn').addEventListener('click', () => {
   } catch {
     state.hasEnvKey = false;
   }
-  await Promise.all([fetchSession(), loadBrandKits(true), loadHistory()]);
+  document.getElementById('sDateTime').value = defaultScheduleInputValue();
+  await Promise.all([fetchSession(), loadBrandKits(true), loadHistory(), loadScheduledPosts()]);
   const refParam = new URLSearchParams(window.location.search).get('ref');
   if (refParam && !state.user) {
     state.authMode = 'register';

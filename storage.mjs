@@ -204,3 +204,145 @@ export function deleteHistoryItem(ownerId = 'guest', id) {
   db.prepare('DELETE FROM history WHERE id = ? AND owner_id = ?').run(id, ownerId);
   return getHistoryList(ownerId);
 }
+
+function mapScheduledRow(r) {
+  return {
+    id: r.id,
+    platform: r.platform,
+    assetType: r.asset_type,
+    title: r.title,
+    caption: r.caption,
+    hashtags: r.hashtags,
+    scheduledFor: r.scheduled_for,
+    status: r.status,
+    createdAt: r.created_at,
+  };
+}
+
+export function getScheduledPosts(ownerId = 'guest') {
+  const rows = db
+    .prepare('SELECT * FROM scheduled_posts WHERE owner_id = ? ORDER BY scheduled_for ASC, created_at DESC')
+    .all(ownerId);
+  return rows.map(mapScheduledRow);
+}
+
+export function addScheduledPost(ownerId = 'guest', entry = {}) {
+  const id = `post-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const createdAt = new Date().toISOString();
+  const platform = String(entry.platform || 'instagram').trim();
+  const assetType = String(entry.assetType || 'reel').trim();
+  const title = String(entry.title || 'New Campaign Post').trim().slice(0, 140);
+  const caption = String(entry.caption || '').trim().slice(0, 2200);
+  const hashtags = String(entry.hashtags || '').trim().slice(0, 400);
+  const scheduledFor = String(entry.scheduledFor || new Date(Date.now() + 3600_000).toISOString().slice(0, 16));
+  const status = String(entry.status || 'scheduled').trim();
+
+  db.prepare(`
+    INSERT INTO scheduled_posts (id, owner_id, platform, asset_type, title, caption, hashtags, scheduled_for, status, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(id, ownerId, platform, assetType, title, caption, hashtags, scheduledFor, status, createdAt);
+
+  return getScheduledPosts(ownerId);
+}
+
+export function updateScheduledPostStatus(ownerId = 'guest', id, status) {
+  const allowed = new Set(['draft', 'scheduled', 'published']);
+  const nextStatus = allowed.has(status) ? status : 'published';
+  db.prepare('UPDATE scheduled_posts SET status = ? WHERE id = ? AND owner_id = ?').run(nextStatus, id, ownerId);
+  return getScheduledPosts(ownerId);
+}
+
+export function deleteScheduledPost(ownerId = 'guest', id) {
+  db.prepare('DELETE FROM scheduled_posts WHERE id = ? AND owner_id = ?').run(id, ownerId);
+  return getScheduledPosts(ownerId);
+}
+
+export function seedLaunchPackPosts(ownerId = 'guest', siteUrl = 'https://vyapar-studio-ai.onrender.com') {
+  const baseDate = new Date();
+  const fmt = (dayOffset, hour) => {
+    const d = new Date(baseDate);
+    d.setDate(d.getDate() + dayOffset);
+    d.setHours(hour, 0, 0, 0);
+    return d.toISOString().slice(0, 16);
+  };
+
+  const pack = [
+    {
+      platform: 'instagram',
+      assetType: 'reel',
+      title: 'Day 1: Dukaandar Bhaiyon, Designer Ko ₹1,000 Dena Band Karo!',
+      caption: `30 second mein apni shop ke liye Hinglish Reel Script, AI Voiceover Video aur Festive Poster khud banayein!\n\nFree try karein 👉 ${siteUrl}`,
+      hashtags: '#SmallBusinessIndia #Dukaandar #AIForBusiness #ReelsIndia #VyaparStudioAI',
+      scheduledFor: fmt(0, 19),
+    },
+    {
+      platform: 'youtube',
+      assetType: 'reel',
+      title: 'Day 2: 30 Second Mein Salon / Cafe Ka Promo Reel Video Kaise Banayein (Free AI Tool)',
+      caption: `Bina camera aur editing skill ke 9:16 HD MP4 Reel banayein Indian AI voice ke saath.\n\nTry Free: ${siteUrl}`,
+      hashtags: '#YouTubeShorts #AIToolsIndia #SmallBusinessMarketing #ReelsTips',
+      scheduledFor: fmt(1, 18),
+    },
+    {
+      platform: 'facebook',
+      assetType: 'poster',
+      title: 'Day 3: Weekend Sale Poster 1 Click Mein — Salon, Boutique & Cafe Special',
+      caption: `Apne WhatsApp Status aur Facebook Page ke liye festival & weekend sale posters 10 second mein download karein.\n\nLink: ${siteUrl}`,
+      hashtags: '#LocalBusinessIndia #FestivalPoster #WhatsAppMarketing #VyaparStudioAI',
+      scheduledFor: fmt(2, 11),
+    },
+    {
+      platform: 'instagram',
+      assetType: 'reel',
+      title: 'Day 4: Hinglish Script + Teleprompter — Creators Ke Liye Secret Weapon',
+      caption: `Camera par bolne mein atakte ho? Built-in Teleprompter + Viral Hook generator try karo!\n\nLink in bio: ${siteUrl}`,
+      hashtags: '#ContentCreatorIndia #Teleprompter #InstagramGrowth #HinglishReels',
+      scheduledFor: fmt(3, 19),
+    },
+    {
+      platform: 'youtube',
+      assetType: 'reel',
+      title: 'Day 5: WhatsApp Par Sales Double Kaise Karein (Ready-to-Send Catalog Copy)',
+      caption: `Customers ko boring text nahi, high-converting Hinglish WhatsApp broadcast bhejein.\n\nFree tool: ${siteUrl}`,
+      hashtags: '#WhatsAppBusiness #DigitalDukaan #ShortsIndia #SmallBusinessTips',
+      scheduledFor: fmt(4, 18),
+    },
+    {
+      platform: 'facebook',
+      assetType: 'poster',
+      title: 'Day 6: 30 Din Ka Content Calendar — Ab Roz Sochna Band Kiya Kya Post Karein!',
+      caption: `Ek click mein poore mahine ke Reels, Posters aur WhatsApp offers ka plan banayein.\n\nTry now: ${siteUrl}`,
+      hashtags: '#SocialMediaPlanner #IndianEntrepreneurs #VyaparStudioAI',
+      scheduledFor: fmt(5, 12),
+    },
+    {
+      platform: 'instagram',
+      assetType: 'reel',
+      title: 'Day 7: Freelancers & Agencies — 10 Clients Ka Kaam 10 Minute Mein!',
+      caption: `Har client ka alag Brand Kit (Logo + Colors + Phone) save karein aur 1 click mein switch karein.\n\nStart Free: ${siteUrl}`,
+      hashtags: '#DigitalAgencyIndia #FreelancerIndia #MicroSaaS #MarketingAutomation',
+      scheduledFor: fmt(6, 19),
+    },
+  ];
+
+  const insert = db.prepare(`
+    INSERT INTO scheduled_posts (id, owner_id, platform, asset_type, title, caption, hashtags, scheduled_for, status, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', ?)
+  `);
+  const now = new Date().toISOString();
+  for (let i = 0; i < pack.length; i += 1) {
+    const p = pack[i];
+    insert.run(
+      `post-launch-${Date.now()}-${i}`,
+      ownerId,
+      p.platform,
+      p.assetType,
+      p.title,
+      p.caption,
+      p.hashtags,
+      p.scheduledFor,
+      now
+    );
+  }
+  return getScheduledPosts(ownerId);
+}
